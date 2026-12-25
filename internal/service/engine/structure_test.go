@@ -13,14 +13,14 @@ import (
 	"github.com/asymmsystems/hikma-code-cli/internal/service/engine"
 )
 
-// hikma holds what every concern must have (ADR-0019).
+// hikma contains the entries mandatory for every concern (ADR-0019).
 var hikma = data.Structure{Type: "hikma", Version: 1, Entries: []data.Entry{
 	{Kind: data.File, Path: ".hikma/config", Mandatory: true},
 	{Kind: data.File, Path: "{{concern}}.org", Mandatory: true},
 	{Kind: data.Folder, Path: "task", Mandatory: true, About: "One file or folder per piece of work."},
 }}
 
-// software is a small template.
+// software is a minimal template.
 var software = data.Structure{Type: "software", Version: 1, Entries: []data.Entry{
 	{Kind: data.File, Path: "readme.org", Mandatory: true},
 	{Kind: data.File, Path: "product/vision.org", Template: "vision.org"},
@@ -29,7 +29,7 @@ var software = data.Structure{Type: "software", Version: 1, Entries: []data.Entr
 	{Kind: data.File, Path: "architecture/decision/adr-*.org"},
 }}
 
-// find returns the entry of a path, or stops the test.
+// find returns the entry of the given path, and fails the test if there is none.
 func find(t *testing.T, a data.Assessment, path string) data.AssessedEntry {
 	t.Helper()
 	i := slices.IndexFunc(a.Entries, func(e data.AssessedEntry) bool { return e.Path == path })

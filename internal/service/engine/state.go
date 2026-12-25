@@ -13,14 +13,14 @@ import (
 	"github.com/asymmsystems/hikma-code-cli/internal/framework/contract/data"
 )
 
-// link is one link of a Chain of Responsibility. It returns a state and true when it knows the answer,
-// and false when the next link has to answer.
+// link is a handler of the Chain of Responsibility pattern. It returns false if it cannot determine the
+// state, in order to delegate to the next link.
 type link func(e data.Entry, c data.Concern) (data.State, bool)
 
-// chain holds the links in the order in which they are asked.
+// chain defines the precedence of the states.
 var chain = []link{present, notNeeded, missing}
 
-// stateOf returns the answer of the first link that knows it.
+// stateOf returns the state determined by the first link that can. Otherwise the entry is optional.
 func stateOf(e data.Entry, c data.Concern) data.State {
 	for _, ask := range chain {
 		if state, known := ask(e, c); known {
@@ -43,11 +43,11 @@ func missing(e data.Entry, _ data.Concern) (data.State, bool) {
 	return data.Missing, e.Mandatory
 }
 
-// literal takes the special meaning from every character of path.Match except the star.
+// literal escapes the special characters of path.Match, since only the star is a wildcard in a structure file.
 var literal = strings.NewReplacer("[", `\[`, "?", `\?`)
 
-// matches says whether a path fits the path of an entry. A star does not stand for a hidden name,
-// so a .gitkeep does not count as content.
+// matches checks if a path matches the path of an entry. A star does not match hidden names, hence a folder
+// with only a .gitkeep is considered empty.
 func matches(pattern, p string) bool {
 	patterns, names := strings.Split(pattern, "/"), strings.Split(p, "/")
 	if len(patterns) != len(names) {

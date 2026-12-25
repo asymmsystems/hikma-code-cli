@@ -3,14 +3,14 @@
 //
 // @author Fahim Farook <fahim@asymm.systems>
 
-// Package engine holds the contracts of the engines. An engine holds rules and does no I/O.
+// Package engine contains the engine contracts. Engines are pure, hence shall not do any I/O (ADR-0021).
 package engine
 
 import "github.com/asymmsystems/hikma-code-cli/internal/framework/contract/data"
 
-// StructureEngine knows the rules of what a concern must have.
+// StructureEngine determines what a concern must have, and what is missing in it.
 type StructureEngine interface {
-	// Assess joins the structures and gives the state of each entry in the concern.
-	// An earlier structure is the stronger one: a later one adds to it and cannot loosen it.
+	// Assess merges the structures in the given order and determines the state of each entry.
+	// A later structure may add entries, however it cannot loosen what is already mandatory (ADR-0019).
 	Assess(structures []data.Structure, concern data.Concern) data.Assessment
 }

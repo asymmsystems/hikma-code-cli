@@ -3,7 +3,7 @@
 //
 // @author Fahim Farook <fahim@asymm.systems>
 
-// Package engine holds the rules of Hikma. It does no I/O.
+// Package engine contains the business rules. Engines are pure, hence shall not do any I/O (ADR-0021).
 package engine
 
 import (
@@ -11,13 +11,13 @@ import (
 	"github.com/asymmsystems/hikma-code-cli/internal/framework/contract/engine"
 )
 
-// DefaultStructureEngine is the StructureEngine of Hikma.
+// DefaultStructureEngine is the default implementation of StructureEngine.
 type DefaultStructureEngine struct{}
 
-// The compiler stops here when DefaultStructureEngine does not fit its contract.
+// Compile time check, since Go has no implements keyword.
 var _ engine.StructureEngine = DefaultStructureEngine{}
 
-// Assess joins the structures and gives the state of each entry in the concern.
+// Assess merges the structures and determines the state of each entry.
 func (DefaultStructureEngine) Assess(structures []data.Structure, concern data.Concern) data.Assessment {
 	var all layers
 	for _, s := range structures {

@@ -11,17 +11,17 @@ import (
 	"github.com/asymmsystems/hikma-code-cli/internal/framework/contract/data"
 )
 
-// source gives the entries that a concern is expected to have. It is the component of a Composite:
-// one structure file is a source, and several sources together are a source too.
+// source provides the entries expected in a concern. This is the component of the Composite pattern i.e.
+// a structure file is a source, and a list of sources is a source as well.
 type source interface {
-	// entries also returns the mandatory paths that a later source tried to loosen.
+	// refused contains the paths of the mandatory entries which a later source tried to loosen.
 	entries() (all []data.Entry, refused []string)
 }
 
-// file is the leaf: the entries of one structure file.
+// file is the leaf i.e. a single structure file.
 type file struct {
 	structure data.Structure
-	concern   string // the name that takes the place of {{concern}}
+	concern   string // replaces {{concern}} in the paths
 }
 
 func (f file) entries() (all []data.Entry, refused []string) {
@@ -33,11 +33,11 @@ func (f file) entries() (all []data.Entry, refused []string) {
 	return all, nil
 }
 
-// layers is the composite. An earlier source is the stronger one.
+// layers is the composite. Order matters, since a later source cannot loosen an earlier one.
 type layers []source
 
 func (l layers) entries() (all []data.Entry, refused []string) {
-	position := map[string]int{} // where the entry of a path stands in all
+	position := map[string]int{} // index of each path in all
 	for _, s := range l {
 		entries, inner := s.entries()
 		refused = append(refused, inner...)
@@ -57,13 +57,13 @@ func (l layers) entries() (all []data.Entry, refused []string) {
 	return all, refused
 }
 
-// loosens says whether the later entry asks for less than the mandatory entry before it.
+// loosens checks if the later entry loosens an entry which is already mandatory.
 func loosens(earlier, later data.Entry) bool {
 	return earlier.Mandatory && (!later.Mandatory || later.NotNeeded != "")
 }
 
-// tighten joins 2 entries of one path. The later one gives its texts. It decides about the need only
-// when the earlier one is not mandatory.
+// tighten merges 2 entries of the same path. Texts of the later entry take precedence. However it can
+// decide on the need only if the earlier entry is not mandatory.
 func tighten(earlier, later data.Entry) data.Entry {
 	joined := earlier
 	if !earlier.Mandatory {

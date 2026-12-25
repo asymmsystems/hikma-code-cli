@@ -12,7 +12,7 @@ import (
 	"github.com/asymmsystems/hikma-code-cli/internal/framework/contract/data"
 )
 
-// A composite holds a composite: 3 levels give the same result, flat or nested.
+// A composite can contain another composite. Therefore 3 levels shall give the same result, flat or nested.
 func TestLayersInLayers(t *testing.T) {
 	of := func(name string, entries ...data.Entry) source {
 		return file{structure: data.Structure{Type: name, Entries: entries}, concern: "demo"}

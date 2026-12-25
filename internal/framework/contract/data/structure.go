@@ -3,47 +3,47 @@
 //
 // @author Fahim Farook <fahim@asymm.systems>
 
-// Package data holds the data that the layers pass to each other. It has no behaviour.
+// Package data contains the data contracts shared by all the layers. Data contracts have no behavior.
 package data
 
-// Kind says whether an entry is a folder or a file.
+// Kind is the type of an entry i.e. a folder or a file.
 type Kind string
 
-// The kinds of an entry, by their names in a structure file.
+// Values are the element names of the structure file.
 const (
 	Folder Kind = "dir"
 	File   Kind = "file"
 )
 
-// Entry is one folder or file that a concern is expected to have.
+// Entry is a folder or a file expected in a concern.
 type Entry struct {
 	Kind      Kind
-	Path      string // relative to the concern. A star stands for a name or a part of it
+	Path      string // relative to the concern, star is a wildcard within a name
 	Mandatory bool
-	NotNeeded string // the reason why the owner does not need the entry, or empty
-	About     string // the question that the entry answers
-	Matters   string // when the entry matters
-	Template  string // the item template, when the entry is a document
-	AskedBy   string // the type of the structure that asks for the entry
+	NotNeeded string // reason for not needing the entry, empty if it is needed
+	About     string // question answered by the entry
+	Matters   string // when the entry is relevant
+	Template  string // item template, only if the entry is a document
+	AskedBy   string // type of the structure which asks for the entry
 }
 
-// Structure is the content of one structure file.
+// Structure is the content of a structure file, as per ADR-0008.
 type Structure struct {
 	Type    string
 	Version int
 	Entries []Entry
 }
 
-// Concern is what the rules know about a concern.
+// Concern contains the facts of a concern which the rules depend on.
 type Concern struct {
 	Name  string
-	Paths []string // every folder and file that exists, relative to the concern
+	Paths []string // all existing folders and files, relative to the concern
 }
 
-// State is what the report says about an entry.
+// State is the state of an entry, as per ADR-0011.
 type State string
 
-// The states of an entry.
+// TODO: "comes later" to be added along with the stages (ADR-0010).
 const (
 	Present   State = "present"
 	NotNeeded State = "not needed"
@@ -51,14 +51,14 @@ const (
 	Optional  State = "optional, not written"
 )
 
-// AssessedEntry is an entry with its state.
+// AssessedEntry is an entry along with its state.
 type AssessedEntry struct {
 	Entry
 	State State
 }
 
-// Assessment is the result of comparing a concern with what it is expected to have.
+// Assessment is the outcome of assessing a concern against the expected entries.
 type Assessment struct {
 	Entries []AssessedEntry
-	Refused []string // the mandatory paths that a later structure tried to loosen
+	Refused []string // paths of the mandatory entries which a later structure tried to loosen
 }
