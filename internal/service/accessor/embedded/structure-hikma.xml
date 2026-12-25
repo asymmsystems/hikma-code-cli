@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Asymm (Pvt) Ltd ([asymm} systems)
+  SPDX-License-Identifier: MIT
+
+  @author Fahim Farook <fahim@asymm.systems>
+
+  Entries mandatory for every concern, irrespective of its type (ADR-0019).
+  There are no stages, since a stage belongs to a type.
+-->
+<structure type="hikma" version="1">
+  <file path=".hikma/config"    mandatory="yes"><about>The type of the concern, and its stage when the owner states it.</about></file>
+  <file path="{{concern}}.org"  mandatory="yes"><about>The header of the concern: title and :ID:.</about></file>
+  <dir  path="task"             mandatory="yes"><about>One file or folder per piece of work. Retained records live here.</about></dir>
+</structure>
