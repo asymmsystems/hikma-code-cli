@@ -3,7 +3,7 @@
 //
 // @author Fahim Farook <fahim@asymm.systems>
 
-// Package architecture tests that each layer imports only the layers that it may import.
+// Package architecture enforces the dependency rules between the layers, as per ADR-0021.
 package architecture
 
 import (
@@ -13,11 +13,11 @@ import (
 	"testing"
 )
 
-// layer is one row of the rules.
+// layer defines what the packages under a folder are allowed to depend on.
 type layer struct {
 	folder string
-	may    []string // the layers that it may import
-	pure   bool     // a pure layer touches no file, no process and no network
+	may    []string // layers it is allowed to import
+	pure   bool     // no I/O i.e. files, processes or network
 }
 
 var layers = []layer{
@@ -30,19 +30,20 @@ var layers = []layer{
 	{folder: "internal/architecture"},
 }
 
-// outside is what a pure layer may not import from the standard library.
+// outside lists the standard library packages that a pure layer shall not import.
 var outside = []string{"database", "embed", "net", "os", "syscall"}
 
-// in says whether a package is the folder itself or lies below it.
+// in checks if a package is the given folder or a descendant of it.
 func in(pkg, folder string) bool {
 	return pkg == folder || strings.HasPrefix(pkg, folder+"/")
 }
 
-// violations returns the faults of one package. Its own imports are relative to the module.
+// violations returns the dependency violations of a package. Imports within the module (own) are relative
+// to the module path.
 func violations(pkg string, own, other []string) []string {
 	i := slices.IndexFunc(layers, func(l layer) bool { return in(pkg, l.folder) })
 	if i < 0 {
-		return []string{pkg + " is in no layer"}
+		return []string{pkg + " does not belong to any layer"}
 	}
 	var faults []string
 	for _, to := range own {
@@ -58,11 +59,11 @@ func violations(pkg string, own, other []string) []string {
 	return faults
 }
 
-// TestTheRules gives the rules a few imports that are right and wrong.
+// TestTheRules verifies the rules themselves, against known valid and invalid imports.
 func TestTheRules(t *testing.T) {
 	for _, c := range []struct {
 		pkg, imports string
-		want         bool // true when the import is allowed
+		want         bool // true if the import is allowed
 	}{
 		{"application/hikma", "internal/wiring", true},
 		{"application/hikma", "internal/service/engine", false},
@@ -86,7 +87,7 @@ func TestTheRules(t *testing.T) {
 	}
 }
 
-// split separates the imports of this module from all others.
+// split separates the imports within the module from the rest.
 func split(module string, imports []string) (own, other []string) {
 	for _, path := range imports {
 		if inside, found := strings.CutPrefix(path, module+"/"); found {
@@ -98,8 +99,8 @@ func split(module string, imports []string) (own, other []string) {
 	return own, other
 }
 
-// TestTheModule applies the rules to every package of this module. A test file keeps to its layer too,
-// but it may read files, also in a pure layer.
+// TestTheModule enforces the rules on every package of the module. Tests are subject to the same rules,
+// except that they may do I/O even in a pure layer.
 func TestTheModule(t *testing.T) {
 	const format = `{{.Module.Path}} {{.ImportPath}} {{join .Imports " "}} | {{join .TestImports " "}} {{join .XTestImports " "}}`
 	list := exec.Command("go", "list", "-f", format, "./...")
