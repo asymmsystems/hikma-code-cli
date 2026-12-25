@@ -50,11 +50,12 @@ func (ConcernAccessor) Concern(dir string) (data.Concern, error) {
 	return concern, nil
 }
 
-// explain replaces the exit status with the message of git, if there is any.
+// explain replaces the exit status with the first line of the message of git, if there is any.
 func explain(err error) error {
 	var exit *exec.ExitError
 	if errors.As(err, &exit) && len(exit.Stderr) > 0 {
-		return fmt.Errorf("git: %s", strings.TrimSpace(string(exit.Stderr)))
+		message, _, _ := strings.Cut(string(exit.Stderr), "\n")
+		return fmt.Errorf("git: %s", message)
 	}
 	return err
 }
