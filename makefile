@@ -56,6 +56,7 @@ MKDIR := mkdir -p
 PANDOC := pandoc
 ZUNIT := zunit
 BATS := bats
+GO := go
 
 # Color definitions
 GREEN := $(shell tput setaf 2)
@@ -85,6 +86,8 @@ RESET := $(shell tput sgr0)
         manpage \
         test-unit \
         test-integration \
+        go-build \
+        go-test \
         bump-version
 
 # --- Default Target ---
@@ -202,6 +205,20 @@ test-integration:
 	done
 	@echo -e "$(GREEN)Integration tests passed.$(RESET)"
 
+
+# --- Go ---
+# Builds the Go command. The linker writes the version into it.
+go-build:
+	@echo -e "$(YELLOW)Building dist/hikma...$(RESET)"
+	@$(GO) build -ldflags "-X main.version=$(VERSION)" -o dist/hikma ./application/hikma
+	@echo -e "$(GREEN)Built dist/hikma.$(RESET)"
+
+# Checks and tests the Go code
+go-test:
+	@echo -e "$(YELLOW)Testing the Go code...$(RESET)"
+	@$(GO) vet ./...
+	@$(GO) test ./...
+	@echo -e "$(GREEN)Go tests passed.$(RESET)"
 
 # --- Packaging ---
 # Creates distributable archive
