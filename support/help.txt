@@ -17,6 +17,8 @@ $(YELLOW)Development targets:$(RESET)
   test             Run all tests
   test-unit        Run unit tests only
   test-integration Run integration tests only
+  go-build         Build the Go binary to dist/hikma (fails on a layer violation)
+  go-test          Run go vet and the Go tests
   bump-version     Increase version number and create git tag
 
 $(YELLOW)Installation options:$(RESET)
