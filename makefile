@@ -207,15 +207,15 @@ test-integration:
 
 
 # --- Go ---
-# Builds the Go command. A forbidden import between the layers stops the build.
-# The linker writes the version into the command.
+# Builds the Go binary. Layer test runs first, hence a violation fails the build.
+# Version is injected at link time.
 go-build:
 	@echo -e "$(YELLOW)Building dist/hikma...$(RESET)"
 	@$(GO) test ./internal/architecture
 	@$(GO) build -ldflags "-X main.version=$(VERSION)" -o dist/hikma ./application/hikma
 	@echo -e "$(GREEN)Built dist/hikma.$(RESET)"
 
-# Checks and tests the Go code
+# Runs go vet and the Go tests
 go-test:
 	@echo -e "$(YELLOW)Testing the Go code...$(RESET)"
 	@$(GO) vet ./...

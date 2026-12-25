@@ -3,7 +3,7 @@
 //
 // @author Fahim Farook <fahim@asymm.systems>
 
-// Command hikma is the Hikma command line in Go.
+// Command hikma is the entry point of the Hikma CLI.
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 	"os"
 )
 
-// version is filled in by the linker. See the target go-build in the makefile.
+// version is injected at link time, refer to go-build in the makefile.
 var version = "development"
 
 func main() {
